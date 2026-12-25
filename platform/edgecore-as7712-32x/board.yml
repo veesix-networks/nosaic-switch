@@ -1,0 +1,36 @@
+# Edgecore AS7712-32X -- Broadcom BCM56960 (Tomahawk), 32x 100GbE QSFP28.
+#
+# Intel Atom C2538 (Rangeley, x86_64), 16 GiB RAM, 60 GiB SATA SSD, ONIE with
+# UEFI + GPT + GRUB2. Management port is an Intel I354 (igb) at 00:14.0.
+
+id: edgecore-as7712-32x
+vendor: edgecore
+model: as7712-32x
+
+arch: x86_64
+asic: th
+boot: onie-sfx
+
+profile: minimal
+kernel: ""
+
+status: bringup
+
+console: ttyS1
+console_baud: 115200
+
+boot_mib: 64
+slot_mib: 768
+data_mib: 1024
+
+# Usable RAM below 4 GiB runs 0x00100000-0x7e36dfff on this board's e820 map,
+# so the DMA pool is reserved at 0x70000000, inside it. nosd-th's compiled-in
+# default agrees with this address.
+kernel_params: "console=ttyS1,115200n8 net.ifnames=0 biosdevname=0 panic=10 memmap=64M$0x70000000 iomem=relaxed"
+
+net_wait_secs: 60
+
+notes: >
+  The Tomahawk (14e4:b960 rev 0x12) sits at 01:00.0. The port map, lane maps
+  and polarities in config/asic.conf are the board's published SONiC
+  configuration. No platform HAL yet: fans stay at the CPLD's power-on duty.
