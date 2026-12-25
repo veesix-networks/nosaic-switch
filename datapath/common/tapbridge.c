@@ -157,6 +157,7 @@ struct tap {
 	unsigned long tx_nolink;  /* dropped: the port has no link to send on */
 	unsigned long tx_switched; /* dropped: the port is switched, not routed */
 	int           lag;        /* a LAG's tap: its number; 0 for anything else */
+	int           raw;        /* a plain host port: always tag with the service VLAN */
 };
 
 static struct tap taps[MAX_TAPS];
@@ -572,7 +573,7 @@ static int tap_send(struct tap *t, const unsigned char *buf, int len,
 
 	frame = tx_pkt->pkt_data[0].data;
 	memcpy(frame, buf, 12);                     /* destination + source MAC */
-	if (buf[12] == 0x81 && buf[13] == 0x00) {
+	if (!t->raw && buf[12] == 0x81 && buf[13] == 0x00) {
 		memcpy(frame + 12, buf + 12, (size_t)(len - 12));
 	} else {
 		frame[12] = 0x81;                   /* TPID                     */
@@ -2153,4 +2154,52 @@ void nosaic_tap_pump(void (*tick)(void), int tick_ms)
 		}
 		pthread_rwlock_unlock(&svi_lock);
 	}
+}
+
+/* A tap by name: its port, service VLAN, MAC and descriptor. For the
+ * subscriber module, which delivers to and sends from named ports. */
+int nosaic_tap_lookup(const char *name, int *port, int *vlan,
+		      unsigned char mac[6], int *fd)
+{
+	int i, rv = -1;
+
+	pthread_rwlock_rdlock(&tap_lock);
+	for (i = 0; i < ntaps; i++) {
+		if (taps[i].fd < 0 || strcmp(taps[i].name, name) != 0)
+			continue;
+		*port = taps[i].port;
+		*vlan = taps[i].vlan;
+		memcpy(mac, taps[i].mac, 6);
+		*fd = taps[i].fd;
+		rv = 0;
+		break;
+	}
+	pthread_rwlock_unlock(&tap_lock);
+	return rv;
+}
+
+/* A plain host port: what Linux sends from its tap goes out as given, tags
+ * and all, so the service VLAN is always added for the egress to remove. */
+void nosaic_tap_set_raw(int port)
+{
+	int i;
+
+	pthread_rwlock_wrlock(&tap_lock);
+	for (i = 0; i < ntaps; i++)
+		if (taps[i].port == port)
+			taps[i].raw = 1;
+	pthread_rwlock_unlock(&tap_lock);
+}
+
+/* Send a frame out of one port exactly as given, whatever tags it carries. */
+int nosaic_tap_xmit_raw(int port, int vid, const unsigned char *frame, int len)
+{
+	static struct tap ctl;
+	bcm_pbmp_t pbm;
+
+	ctl.vlan = vid;
+	ctl.raw = 1;
+	BCM_PBMP_CLEAR(pbm);
+	BCM_PBMP_PORT_ADD(pbm, port);
+	return tap_send(&ctl, frame, len, pbm, pbm);
 }

@@ -115,6 +115,11 @@ void nosaic_tap_sync_carrier(int unit);
  * discards and errors that separate "never sent" from "sent and rejected". */
 void nosaic_tap_stats(void);
 
+int  nosaic_tap_lookup(const char *name, int *port, int *vlan,
+		       unsigned char mac[6], int *fd);
+void nosaic_tap_set_raw(int port);
+int  nosaic_tap_xmit_raw(int port, int vid, const unsigned char *frame, int len);
+
 /* Pump frames from Linux to the wire. Does not return.
  *
  * tick is called every tick_ms milliseconds, for work that has to happen
