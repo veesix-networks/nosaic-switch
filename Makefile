@@ -266,6 +266,10 @@ image-ab: $(BUILDER_DEP)
 	@test -n "$(BOARD)" || { echo "usage: make image-ab BOARD=<board>"; exit 2; }
 	@$(RUN) boot/virt/abtest.sh $(BOARD)
 
+## app-test: prove hosted applications on the virtual board (docs/apps.md)
+app-test: $(BUILDER_DEP)
+	@$(RUN) boot/virt/apptest.sh $(if $(BOARD),$(BOARD),virt-x86_64)
+
 ## docs: regenerate docs/switches.md from the board directories
 docs: nosaic
 	@$(OUT)/nosaic docs index
@@ -294,7 +298,7 @@ clean-toolchains:
 
 .PHONY: help builder builder-if-missing check test vet fmt fmt-check nosaic \
         toolchains toolchain toolchain-seed toolchain-test toolchains-test \
-        pkg packages kernel-boot image image-boot image-ab vm docs dataplane-test \
+        pkg packages kernel-boot image image-boot image-ab app-test vm docs dataplane-test \
         datapath-test \
         clean clean-toolchains
 

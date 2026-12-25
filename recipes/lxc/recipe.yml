@@ -1,0 +1,50 @@
+# LXC -- the runtime under NOSaic's hosted applications (docs/apps.md).
+#
+# What `nosaic app` drives: it writes one LXC configuration per application
+# from its manifest and has lxc-start run it. LXC is here for what it has and a
+# hand-written runtime does not: seccomp profiles, an init that reaps, device
+# setup, and years of other people finding its mistakes.
+#
+# Built small. No AppArmor or SELinux (neither is in this kernel), no PAM
+# module, no D-Bus, no templates: an application's root filesystem comes from
+# its OCI image, unpacked by `nosaic app install`, not from a template.
+# memfd-rexec stays on: it is what stops a container replacing the runtime's
+# own binary through /proc/self/exe.
+name: lxc
+version: "6.0.4"
+summary: Linux containers runtime
+
+license: LGPL-2.1-or-later
+redistributable: true
+
+depends:
+  - glibc
+  - libcap
+  - libseccomp
+
+source:
+  url: https://linuxcontainers.org/downloads/lxc/lxc-6.0.4.tar.gz
+  sha256: 872d26ce8512b9f993d194816e336bf9f3ad8326f22dc24ef0f01f85599fa8b9
+
+build:
+  system: meson
+  configure:
+    - -Dseccomp=true
+    - -Dcapabilities=true
+    - -Dapparmor=false
+    - -Dselinux=false
+    - -Dopenssl=false
+    - -Ddbus=false
+    - -Dpam-cgroup=false
+    - -Dio-uring-event-loop=false
+    - -Dman=false
+    - -Dexamples=false
+    - -Dtests=false
+    - -Dtools=true
+    - -Dcommands=true
+    - -Dinit-script=[]
+    - -Dinstall-init-files=false
+    - -Dspecfile=false
+    - -Ddata-path=/mnt/data/apps/lxc
+    - -Dlog-path=/var/log/lxc
+    - -Druntime-path=/run

@@ -1263,6 +1263,21 @@ poweroff -f
 		}
 	}
 
+	// Hosted applications (docs/apps.md): the supervisor that starts the
+	// applications an operator asked for, restarts one that exits and
+	// answers `nosaic app`. Only where the runtime is in the image, and not
+	// tied to the datapath: an application that needs nosd's sockets is
+	// refused its start until they exist and is tried again, which is the
+	// supervisor's own job rather than an ordering here.
+	if haveGoCLI && packageInstalled(packages, "lxc") {
+		services = append(services, svcgen.Service{
+			Name:    "apps",
+			Exec:    "/usr/bin/nosaic app supervise",
+			After:   []string{"network"},
+			Restart: "always",
+		})
+	}
+
 	// SIGHUP, not SIGTERM: a logged-in console is an interactive shell, which
 	// ignores SIGTERM and held every reboot for s6-rc's whole stop timeout.
 	// See svcgen.Service.DownSignal.

@@ -1,0 +1,7 @@
+# Reports its own confinement, fills its storage, and stays up.
+name: probe
+version: "1"
+command: ["/bin/sh", "-c", "echo run:$(ls /run | wc -l); touch /newfile 2>&1; grep -E 'CapEff|NoNewPrivs|Seccomp:' /proc/self/status | tr -d '\\t' | tr '\\n' ' '; echo; echo links:$(tail -n +3 /proc/net/dev | cut -d: -f1 | tr -d ' ' | tr '\\n' ','); dd if=/dev/zero of=/data/fill bs=1M count=8 2>&1 | tail -n 1; echo persisted:$(cat /data/mark 2>/dev/null); echo yes > /data/mark; exec sleep 100000"]
+limits:
+  memory: 32M
+  storage: 4M

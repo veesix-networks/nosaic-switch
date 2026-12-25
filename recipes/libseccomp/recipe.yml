@@ -1,0 +1,24 @@
+# libseccomp -- system call filtering, for the hosted-application runtime.
+#
+# LXC loads a container's seccomp profile through it. Without it a hosted
+# application can call kexec_load or load a kernel module, which is the whole
+# switch. The release tarball carries the generated syscall table, so gperf is
+# not needed.
+name: libseccomp
+version: "2.5.5"
+summary: Linux system call filtering library
+
+license: LGPL-2.1-only
+redistributable: true
+
+depends: [glibc]
+
+source:
+  url: https://github.com/seccomp/libseccomp/releases/download/v2.5.5/libseccomp-2.5.5.tar.gz
+  sha256: 248a2c8a4d9b9858aa6baf52712c34afefcf9c9e94b76dce02c1c9aa25fb3375
+
+build:
+  system: autotools
+  configure:
+    - --disable-static
+    - --disable-python

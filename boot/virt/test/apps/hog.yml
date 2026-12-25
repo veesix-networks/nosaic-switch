@@ -1,0 +1,6 @@
+# Allocates without end once it is past the start check.
+name: hog
+version: "1"
+command: ["/bin/sh", "-c", "echo hog starting; sleep 4; tail /dev/zero"]
+limits:
+  memory: 32M

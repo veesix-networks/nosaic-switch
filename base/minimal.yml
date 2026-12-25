@@ -46,6 +46,13 @@ packages:
 
 # Two slots plus a shared data partition. The smallest boards may not have room
 # for two, and there the upgrade path degrades to non-atomic and says so.
+  # Hosted applications (docs/apps.md): LXC and the two libraries it needs.
+  # About 7 MiB of image. Without them `nosaic app env` reports hosting as
+  # not supported and nothing else changes.
+  - libcap
+  - libseccomp
+  - lxc
+
 slots: 2
 
 description: >

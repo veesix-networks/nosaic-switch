@@ -1,0 +1,4 @@
+# Asks for no memory limit, and is refused.
+name: nolimit
+version: "1"
+command: ["/bin/sh"]

@@ -129,6 +129,12 @@ func main() {
 	case "version":
 		fmt.Printf("nosaic %s (%s)\n", version.Version, version.Commit)
 
+	case "app":
+		if err := appCmd(args[1:]); err != nil {
+			fmt.Fprintf(os.Stderr, "nosaic: %v\n", err)
+			os.Exit(1)
+		}
+
 	case "check":
 		root := repoRoot()
 		if !check.Run(root).Report(os.Stdout) {

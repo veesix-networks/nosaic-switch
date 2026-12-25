@@ -1,0 +1,8 @@
+# Granted a VRF the switch does not have, and refused its start.
+name: novrf
+version: "1"
+command: ["/bin/sh", "-c", "echo got:$(nc -w 3 192.0.2.1 9000 </dev/null 2>&1); exec sleep 100000"]
+limits:
+  memory: 32M
+grants:
+  network: vrf:absent

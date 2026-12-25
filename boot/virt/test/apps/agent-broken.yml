@@ -1,0 +1,10 @@
+# Stands for a control-plane agent: the switch's network and one socket.
+name: agent
+version: "3-broken"
+command: ["/bin/sh", "-c", "ls /run; exit 3"]
+limits:
+  memory: 32M
+  cpu-percent: 50
+grants:
+  network: host
+  sockets: [/run/nosaicd.sock]

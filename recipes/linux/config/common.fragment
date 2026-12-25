@@ -155,3 +155,18 @@ CONFIG_TUN=y
 CONFIG_UIO=y
 CONFIG_UIO_PCI_GENERIC=y
 
+
+# Hosted applications (SPIKE: the execution environment).
+#
+# Namespaces, the pids, cpuset and device controllers, seccomp and overlayfs
+# were already on. What was missing is what makes hosting safe on a switch:
+# a hard memory limit and a CPU quota, so an application cannot starve the
+# datapath daemon. cgroup v2 controls device access with a BPF program, hence
+# the last two. User namespaces let an application run as root inside and as
+# nobody outside.
+CONFIG_MEMCG=y
+CONFIG_FAIR_GROUP_SCHED=y
+CONFIG_CFS_BANDWIDTH=y
+CONFIG_BPF_SYSCALL=y
+CONFIG_CGROUP_BPF=y
+CONFIG_USER_NS=y

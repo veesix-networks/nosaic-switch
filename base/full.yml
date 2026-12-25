@@ -33,6 +33,11 @@ packages:
   - s6-rc
   # The routing stack.
   - frr
+  # Hosted applications (docs/apps.md): LXC and the two libraries it needs.
+  # About 7 MiB of image. Without them `nosaic app env` reports hosting as
+  # not supported and nothing else changes.
+  - libseccomp
+  - lxc
 
 slots: 2
 description: >
